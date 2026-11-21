@@ -1,6 +1,14 @@
-# Validation of v0.1.0
+# Validation of Fluid Wallpaper
 
 Local testing used an Apple M5 Max MacBook Pro with 128 GB unified memory, macOS 27.2, Swift 6.4.2 in Swift 5 mode, and one built-in Retina screen. The Apple Silicon executable declares macOS 13.0 as its deployment target. Runtime compatibility on macOS 13 through 26 was not measured locally.
+
+## 0.1.1 desktop-only pointer interaction
+
+On macOS 27.2 the native hit test accepted a verified exposed point, rejected that same point after a test app window covered it, and accepted it again when uncovered. The menu bar was rejected. A separate probe identified the real Dock at layer 20. Pointer regression tests exercised stale position after re-entry, a window appearing under a stationary cursor, movement across a narrow window, negative display origins, display changes, cursor warps and frame stalls. The settings, power and 450-frame Metal regression suites were rerun.
+
+Only points inside the display’s usable desktop area are eligible. AppKit identifies the window that would receive a click at that location. A pass-through overlay follows its underlying input target. Resolving a newly encountered receiver reads window metadata without reading its title or capturing pixels. Stationary and disabled pointers skip hit queries. To repeat the native test, expose some desktop background and compile `Sources/Desktop/DesktopHitTest.swift` with `Tests/DesktopHitTests.swift` using `xcrun swiftc -swift-version 5`, then run the resulting executable in an interactive login session.
+
+The frame, memory and power-state measurements below were collected on the original 0.1.0 release. The 0.1.1 change affects pointer input eligibility and leaves the GPU solver and default frame rate unchanged.
 
 ## Desktop measurements
 

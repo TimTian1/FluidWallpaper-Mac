@@ -1,6 +1,6 @@
 # Fluid Wallpaper for Mac
 
-适用于 Apple Silicon 的原生动态壁纸。流体在本机 GPU 上实时计算，静置时由三个缓慢移动的染料源维持流动，移动鼠标可以搅动颜色。桌面窗口位于 Finder 图标下方。退出后即可看到原来的系统壁纸。
+适用于 Apple Silicon 的原生动态壁纸。流体在本机 GPU 上实时计算，静置时由三个缓慢移动的染料源维持流动，只有在露出的桌面上移动鼠标才会搅动颜色。在应用窗口里移动时，壁纸按自己的节奏流动。桌面窗口位于 Finder 图标下方。退出后即可看到原来的系统壁纸。
 
 [English](README.md) · [测试报告](docs/VALIDATION.md) · [版本下载](https://github.com/TimTian1/FluidWallpaper-Mac/releases)
 
@@ -11,7 +11,7 @@
 3. **Motion** 调整帧率、流速、模拟网格、染料扩散、变色速度和鼠标扰动。**Colors & Light** 提供三套预设、四种自定义染料颜色、背景色，以及独立的 Bloom 和 Sunrays 强度。
 4. **Power & Startup** 可选择画质、电池策略、全屏暂停和登录启动。平衡档默认模拟短边为 128 格，帧率为 30 FPS。电池默认降至 15 FPS，也可设置为暂停。手动暂停和鼠标开关可直接从菜单栏操作。
 
-v0.1.0 面向 macOS 13 及以上的 Apple Silicon Mac。本版采用 ad-hoc 签名，尚无 Developer ID 签名和 Apple 公证。将两个安装包和同版本的 SHA256SUMS.txt 放在同一目录后，可运行 `shasum -a 256 -c SHA256SUMS.txt` 核验。如果系统阻止打开，先确认来源和校验结果，或直接从源码构建。确实信任该版本时，可在首次打开之后，到 **System Settings → Privacy & Security** 为这个应用选择 **Open Anyway**。[Apple 说明](https://support.apple.com/en-us/102445)
+v0.1.1 面向 macOS 13 及以上的 Apple Silicon Mac。本版采用 ad-hoc 签名，尚无 Developer ID 签名和 Apple 公证。将两个安装包和同版本的 SHA256SUMS.txt 放在同一目录后，可运行 `shasum -a 256 -c SHA256SUMS.txt` 核验。如果系统阻止打开，先确认来源和校验结果，或直接从源码构建。确实信任该版本时，可在首次打开之后，到 **System Settings → Privacy & Security** 为这个应用选择 **Open Anyway**。[Apple 说明](https://support.apple.com/en-us/102445)
 
 卸载前关闭 **Open at Login**，从菜单退出应用，再将其移到废纸篓。如需清除设置，退出后执行 `defaults delete io.github.TimTian1.FluidWallpaper`。
 
