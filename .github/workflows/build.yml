@@ -69,3 +69,6 @@ jobs:
           gh release create "$TAG" --verify-tag --prerelease \
             --title "Fluid Wallpaper $TAG" --notes-file docs/RELEASE.md dist/*
 
+          gh release download "$TAG" --dir verified --pattern 'FluidWallpaper-*' --pattern 'SHA256SUMS.txt'
+          (cd verified && sha256sum --check SHA256SUMS.txt)
+          cmp dist/SHA256SUMS.txt verified/SHA256SUMS.txt

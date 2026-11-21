@@ -28,13 +28,15 @@ private struct ProcessSample {
 final class DesktopDiagnostics {
     private let desktop: DesktopManager
     private let store: SettingsStore
+    private let preview: Bool
     private let seconds: Double
     private let done: (Bool) -> Void
     private var passes = true
 
-    init(desktop: DesktopManager, store: SettingsStore, seconds: Double, done: @escaping (Bool) -> Void) {
+    init(desktop: DesktopManager, store: SettingsStore, seconds: Double, preview: Bool, done: @escaping (Bool) -> Void) {
         self.desktop = desktop
         self.store = store
+        self.preview = preview
         self.seconds = seconds
         self.done = done
     }
@@ -62,14 +64,27 @@ final class DesktopDiagnostics {
             passes = passes && placement
             report("display=\(id) points=\(window.frame.size) drawable=\(display.surface.drawableSize) scale=\(window.backingScaleFactor) placement-check=\(placement)")
         }
+        if preview {
+            store.settings.pauseFullscreen = false
+            for display in desktop.displays.values {
+                guard let screen = display.window.screen else { continue }
+                let area = screen.visibleFrame.insetBy(dx: 18, dy: 18)
+                let size = NSSize(width: min(480, area.width), height: min(300, area.height))
+                let frame = NSRect(origin: CGPoint(x: area.maxX - size.width, y: area.minY), size: size)
+                display.window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
+                display.window.level = .floating
+                display.window.setFrame(frame, display: true)
+                display.window.orderFrontRegardless()
+                report("preview display=\(display.id) points=\(frame.size) drawable=\(display.surface.drawableSize)")
+            }
+        }
         phase(index: 0)
     }
 
     private func phase(index: Int) {
         let steps = [15, 30, 0, 60, 30]
         guard index < steps.count else {
-            report(passes ? "PASS: desktop diagnostics" : "FAIL: desktop diagnostics")
-            done(passes)
+            if preview { checkOcclusion() } else { finish() }
             return
         }
         let target = steps[index]
@@ -100,5 +115,50 @@ final class DesktopDiagnostics {
                 phase(index: index + 1)
             }
         }
+    }
+
+    // A real, opaque WindowServer window covers only our diagnostic preview. Let
+    // AppKit deliver its normal occlusion notification before counting completions.
+    private func checkOcclusion() {
+        let covers = desktop.displays.values.map { display -> NSWindow in
+            let cover = NSWindow(contentRect: display.window.frame, styleMask: [.borderless],
+                                 backing: .buffered, defer: false)
+            cover.isReleasedWhenClosed = false
+            cover.ignoresMouseEvents = true
+            cover.hasShadow = false
+            cover.isOpaque = true
+            cover.backgroundColor = .black
+            cover.collectionBehavior = display.window.collectionBehavior
+            cover.level = NSWindow.Level(rawValue: display.window.level.rawValue + 1)
+            cover.setFrame(display.window.frame, display: false)
+            cover.orderFrontRegardless()
+            return cover
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [self] in
+            let initial = desktop.displays.mapValues { $0.surface.completedFrames }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [self] in
+                for display in desktop.displays.values {
+                    let stopped = initial[display.id] == display.surface.completedFrames
+                        && display.plan?.reason == "Desktop covered"
+                    report("opaque-cover display=\(display.id) stopped=\(stopped)")
+                    passes = passes && stopped
+                }
+                for cover in covers { cover.orderOut(nil); cover.close() }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [self] in
+                    for display in desktop.displays.values {
+                        let resumed = display.surface.completedFrames > (initial[display.id] ?? UInt64.max)
+                            && (display.plan?.fps ?? 0) > 0
+                        report("uncovered display=\(display.id) resumed=\(resumed)")
+                        passes = passes && resumed
+                    }
+                    finish()
+                }
+            }
+        }
+    }
+
+    private func finish() {
+        report(passes ? "PASS: desktop diagnostics" : "FAIL: desktop diagnostics")
+        done(passes)
     }
 }

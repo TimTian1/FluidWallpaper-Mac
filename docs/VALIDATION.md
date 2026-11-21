@@ -15,7 +15,11 @@ The diagnostics launched the app’s own real desktop window on the built-in scr
 | Manually paused | 5.25 | 0 | 0.00 | 0.07 | — | 75.4 |
 | Entire desktop covered | 5.25 | 0 | 0.00 | 0.01 | — | 75.3 |
 
-These samples come from two separate runs in the working desktop session. Other intervals in those runs lost desktop visibility and failed the visible-frame test. The real app paused then. Neither complete run passed every requested **visible** phase uninterrupted. The measured rates count completed Metal command buffers. They do not independently measure panel presentation.
+These samples come from two separate runs in the working desktop session. Other intervals in those runs lost desktop visibility and failed the visible-frame test. The real app paused then. Neither complete run passed every requested **visible** phase uninterrupted. A second mode, `--diagnostics-preview`, verifies the native desktop window’s initial placement and then moves it to a 480 × 300 point click-through test window. An uninterrupted five-phase run there measured 15.25, 29.92, 0, 59.78 and 30.00 FPS. Covering the preview with an opaque test window stopped completions. Removing the cover resumed them.
+
+A separate AppKit process entered native full screen for nine seconds. Across 0.4-second samples the wallpaper stayed at a target of zero and its completed count stayed at 32. On exiting full screen it resumed a target of 30 and reached 73 completed frames within 1.36 seconds. The system-wide presentation flag remained false in this configuration. Per-window occlusion and Space membership supplied the necessary signal.
+
+The measured rates count completed Metal command buffers. They do not independently measure panel presentation.
 
 ¹ Smoothed command-buffer GPU duration at the end of the interval. This excludes WindowServer composition. CPU values are process CPU time divided by elapsed wall time. No systemwide GPU percentage, hardware wattage, battery life or Energy Impact score was measured.
 

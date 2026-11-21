@@ -10,7 +10,8 @@ final class WallpaperDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let args = ProcessInfo.processInfo.arguments
-        let testing = args.contains("--diagnostics")
+        let preview = args.contains("--diagnostics-preview")
+        let testing = preview || args.contains("--diagnostics")
         let store: SettingsStore
         if testing {
             let suite = "FluidWallpaper.Diagnostics." + UUID().uuidString
@@ -36,7 +37,7 @@ final class WallpaperDelegate: NSObject, NSApplicationDelegate {
                 }
                 sample = value
             }
-            diagnostics = DesktopDiagnostics(desktop: manager, store: store, seconds: sample) { [weak self] ok in
+            diagnostics = DesktopDiagnostics(desktop: manager, store: store, seconds: sample, preview: preview) { [weak self] ok in
                 self?.exitCode = ok ? 0 : 1
                 NSApp.stop(nil)
                 // Wake the event loop if the final timer fired while no input event was pending.
