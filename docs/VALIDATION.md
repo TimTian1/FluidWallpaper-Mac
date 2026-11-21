@@ -1,0 +1,50 @@
+# Validation of v0.1.0
+
+Local testing used an Apple M5 Max MacBook Pro with 128 GB unified memory, macOS 27.2, Swift 6.4.2 in Swift 5 mode, and one built-in Retina screen. The Apple Silicon executable declares macOS 13.0 as its deployment target. Runtime compatibility on macOS 13 through 26 was not measured locally.
+
+## Desktop measurements
+
+The diagnostics launched the app’s own real desktop window on the built-in screen, covering 1512 × 982 points with a 3024 × 1964 drawable. Tests verified the desktop level between wallpaper and icons, frame equality with the screen, refusal of key/main status and click-through configuration. Window state and placement checks do not exercise Finder’s drag handling or a physical Dock click.
+
+| Observed state | Wall seconds | Completed frames | Actual FPS | App CPU (% of one core) | GPU ms per frame¹ | Resident MiB² |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Visible at 15 FPS | 5.15 | 77 | 14.96 | 1.29 | 0.755 | 75.1 |
+| Visible at 30 FPS | 5.25 | 157 | 29.91 | 1.58 | 0.335 | 75.3 |
+| Visible at 60 FPS | 4.07 | 244 | 60.00 | 2.60 | 0.367 | 79.7 |
+| Returned to 30 FPS | 4.20 | 126 | 30.00 | 2.24 | 0.364 | 79.8 |
+| Manually paused | 5.25 | 0 | 0.00 | 0.07 | — | 75.4 |
+| Entire desktop covered | 5.25 | 0 | 0.00 | 0.01 | — | 75.3 |
+
+These samples come from two separate runs in the working desktop session. Other intervals in those runs lost desktop visibility and failed the visible-frame test. The real app paused then. Neither complete run passed every requested **visible** phase uninterrupted. The measured rates count completed Metal command buffers. They do not independently measure panel presentation.
+
+¹ Smoothed command-buffer GPU duration at the end of the interval. This excludes WindowServer composition. CPU values are process CPU time divided by elapsed wall time. No systemwide GPU percentage, hardware wattage, battery life or Energy Impact score was measured.
+
+² Resident memory measured at the end of each interval. It is distinct from Metal's tracked allocation size.
+
+## Rendering, controls and packaging
+
+- The app compiled with the standalone Apple Command Line Tools on this Mac. The source bundle contains a shared Xcode scheme. The workflow records the runner’s Xcode version and preserves its build log.
+- Settings tests checked factory defaults, presets, custom palettes, save/reload, recovery of missing keys, and invalid data. A separate AppKit test invoked the actual menu actions for pause/resume, mouse interaction and Energy Saver, reopened the saved settings, then opened and closed the SwiftUI window.
+- Render-policy tests exercised AC/battery switching, battery pause, full-screen detection, complete coverage, inactive display and manual pause priority with controlled inputs.
+- The GPU test rendered 450 frames at 960 × 540, checked spatial/color variation and advancing output, switched resolutions and checked the white background override. Pixel comparisons exercised pointer movement, Bloom and Sunrays. The test also ran under Metal API Validation.
+- An accelerated offscreen run advanced 54,000 frames in 11.35 wall seconds, equivalent to 30 simulated minutes. The first 15 simulated minutes used Balanced continuously, followed by repeated changes in grid size. Six matched Balanced samples used 8.25 MiB of Metal resources each. Test-process RSS settled near 22.4 MiB, including retained comparison images. Releasing the final High grid reduced tracked Metal allocation from 14.02 to 3.27 MiB. This run does not establish multi-day stability.
+- The distribution was built as an actual arm64 Mach-O application. Both the local build and its staged package passed strict ad-hoc signature checks. The DMG passed disk-image verification. Both project and upstream license notices are inside the app.
+
+## Reproduce and extend
+
+```sh
+scripts/build.sh
+scripts/test.sh --require-gpu
+MTL_DEBUG_LAYER=1 build/tests/renderer --require-gpu
+build/tests/renderer --require-gpu --soak
+xcrun swiftc -swift-version 5 Sources/Controls/*.swift Tests/MenuTests.swift -o build/tests/menu
+build/tests/menu
+build/FluidWallpaper.app/Contents/MacOS/FluidWallpaper --diagnostics --sample-seconds 10
+```
+
+The menu test opens a real Settings window briefly. For desktop measurements, quit other copies, connect AC, keep part of the desktop exposed, and avoid opening a full-screen app during collection.
+
+For a longer desktop run, use `--sample-seconds 600` for five ten-minute phases. Compare the process in Activity Monitor’s CPU, Memory and Energy tabs with the wallpaper visible, covered and manually paused. Fix display brightness and refresh rate, use the same applications, and record power source and visibility. Energy Impact is a relative score. Use Instruments or an appropriate external power meter if total-device watts are needed.
+
+Remaining hardware checks include several hours or days of real-time use, hot-plug and unplug of an external display, changing Retina scale while running, real battery disconnection, lid close/wake and lock/unlock, switching Spaces and Stage Manager, and exclusive full-screen games. Check Finder selection, dragging and the Dock on those configurations. Validate Open at Login across a real login after moving the app to Applications. Registration was deliberately left at the user's existing setting. A clean Mac with a quarantined download is needed to qualify the full first-launch Gatekeeper experience.
+
