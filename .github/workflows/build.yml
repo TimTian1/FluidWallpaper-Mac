@@ -1,0 +1,71 @@
+name: Build macOS app
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check toolchain
+        run: |
+          xcodebuild -version
+          xcrun swiftc --version
+          plutil -lint Config/Info.plist
+      - name: Compile and package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          xcodebuild -project FluidWallpaper.xcodeproj -scheme FluidWallpaper \
+            -configuration Release -destination 'generic/platform=macOS' \
+            -derivedDataPath build/Xcode build 2>&1 | tee build/xcode.log
+          scripts/test.sh 2>&1 | tee build/tests.log
+          scripts/package.sh build/Xcode/Build/Products/Release/FluidWallpaper.app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-logs
+          path: build/*.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FluidWallpaper-arm64
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: FluidWallpaper-arm64
+          path: dist
+      - name: Publish verified packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum --check SHA256SUMS.txt)
+          test -f "dist/FluidWallpaper-${TAG#v}-arm64.zip"
+          gh release create "$TAG" --verify-tag --prerelease \
+            --title "Fluid Wallpaper $TAG" --notes-file docs/RELEASE.md dist/*
+
