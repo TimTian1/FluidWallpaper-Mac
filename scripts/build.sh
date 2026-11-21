@@ -14,6 +14,15 @@ cp Config/Info.plist "$app/Contents/"
 cp Resources/{AppIcon.icns,Fluid.metal,Upstream-LICENSE.txt} LICENSE "$app/Contents/Resources/"
 codesign --force --sign - --timestamp=none "$app"
 codesign --verify --deep --strict "$app"
-ditto "$app" build/FluidWallpaper.app
+# Install a complete fresh bundle so removed resources cannot survive a rebuild.
+destination="$PWD/build/FluidWallpaper.app"
+if [[ -e "$destination" ]]; then
+    mv "$destination" "$stage/previous.app"
+fi
+if ! mv "$app" "$destination"; then
+    if [[ -d "$stage/previous.app" ]]; then mv "$stage/previous.app" "$destination"; fi
+    exit 1
+fi
+codesign --verify --deep --strict "$destination"
 echo "Built build/FluidWallpaper.app"
 

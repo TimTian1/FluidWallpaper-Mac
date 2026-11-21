@@ -4,7 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 app=${1:-build/FluidWallpaper.app}
 test -x "$app/Contents/MacOS/FluidWallpaper"
-test -s "$app/Contents/Resources/Fluid.metal"
+cmp Resources/Fluid.metal "$app/Contents/Resources/Fluid.metal"
+cmp Resources/Upstream-LICENSE.txt "$app/Contents/Resources/Upstream-LICENSE.txt"
 codesign --verify --deep --strict "$app"
 version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")
 stem="FluidWallpaper-${version}-arm64"
