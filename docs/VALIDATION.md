@@ -2,6 +2,28 @@
 
 Local testing used an Apple M5 Max MacBook Pro with 128 GB unified memory, macOS 27.2, Swift 6.4.2 in Swift 5 mode, and one built-in Retina screen. The Apple Silicon executable declares macOS 13.0 as its deployment target. Runtime compatibility on macOS 13 through 26 was not measured locally.
 
+## 0.3.0 native-resolution comparison
+
+On the M5 Max, `python3 scripts/compare-renderer.py --baseline v0.2.0` builds both renderers locally and renders the same deterministic input to a 3024 × 1964 BGRA target. The 84 full-frame SHA-256 hashes matched byte for byte across three quality presets, all four Bloom/Sunrays combinations and seven points in the timeline. The sequence includes absent, stationary, moving and disabled mouse input, a colored background, and a palette change.
+
+| Preset | GPU ms/frame, old → new | GPU time reduction | CPU frame encoding time reduction | GPU texture allocation saved per screen |
+| --- | ---: | ---: | ---: | ---: |
+| Eco | 0.0734 → 0.0682 | 5.30% | 3.51% | 160 KiB |
+| Balanced | 0.0847 → 0.0801 | 5.56% | 6.01% | 160 KiB |
+| High | 0.1010 → 0.0950 | 5.79% | 8.01% | 320 KiB |
+
+Timing on AC used six alternating paired rounds per preset with 40 warm-up frames and 1,160 timed frames per round. Each time column is the median of per-round medians. Percentages use the median paired change. Each preset improved in all six rounds. GPU timestamps cover the wallpaper’s offscreen rendering commands, and CPU time covers preparing and encoding each frame. WindowServer composition, whole-device power and battery life require separate measurements. The allocation delta was measured with Metal’s device allocation counter across grid release.
+
+A separate Metal API Validation run completed 54,000 offscreen frames at 960 × 540 and checked mouse, Bloom and Sunrays output. It advanced 30 simulated minutes in 15.92 wall seconds. Six matched Balanced samples held 8.09 MiB of Metal allocations. After releasing the final High grid the test process retained 3.27 MiB of Metal allocations for the remaining test objects.
+
+## 0.3.0 widget controls
+
+The host state tests cover rapid changes, custom RGB swatches, deduplicated refreshes, saved settings and recovery from an unreadable snapshot. A separately signed sandboxed reader on the M5 Max observed consecutive host writes through the dedicated read-only preference entitlement. Offscreen SwiftUI renders of the small and large widget views exercised light and dark appearances, mixed switches and the absence of a settings snapshot. The selected track, thumb, label and checkmark were inspected in these fixtures.
+
+The Xcode-built extension packaged its extracted AppIntent metadata. After installing from the CI-built ZIP, WidgetKit reported one existing large widget. Apple's WidgetKit Simulator loaded the installed small and large layouts, showed the selected values and visibly moved the Bloom switch between On and Off. A separately signed test helper with the widget's sandbox permissions invoked the same intent implementation against the installed host. In both directions the host changed its actual saved setting, republished it and the reloaded widget displayed that value. The original settings were restored. A second isolated, installed test host and embedded sandboxed helper also confirmed both writes. The configured desktop widget was on another Space, so a direct click on that particular desktop instance was not verified.
+
+Before installation, the live 0.2.0 process on this Mac accumulated 0 ms of additional Metal GPU time in 10.399 seconds. The device utilization counter averaged 30.09% across eleven samples. The host submitted no new work during that interval. Shared composition and other processes are outside that per-process clock.
+
 ## 0.2.0 controls and pointer interaction
 
 On the M5 Max, the revised hit test accepted the real Dock and top menu bar, as well as an exposed Finder desktop position. A test application covering the same desktop position blocked interaction; removing it restored eligibility. No mouse clicks or drags were injected. Widget command tests cover allowed values, rejection of unsupported URLs, repeat delivery and preferences persistence.
