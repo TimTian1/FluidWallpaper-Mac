@@ -129,7 +129,7 @@ final class FluidSurface: MTKView {
     let point = NSEvent.mouseLocation
     let hitTester = self.hitTester
     return pointerMotion.sample(at: point, in: window.frame, time: time) {
-      hitTester.isDesktop(at: $0, wallpaper: window)
+      hitTester.allowsInteraction(at: $0, wallpaper: window)
     }
   }
 

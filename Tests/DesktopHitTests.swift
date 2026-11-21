@@ -1,5 +1,9 @@
 import AppKit
 
+private final class TestWallpaperWindow: NSWindow {
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
 /// Run in an interactive session with at least a patch of the desktop exposed.
 @main
 enum DesktopHitTests {
@@ -21,7 +25,7 @@ enum DesktopHitTests {
         guard let screen = NSScreen.main, let anchor = NSScreen.screens.first else {
             fatalError("A desktop session is required")
         }
-        let wallpaper = NSWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        let wallpaper = TestWallpaperWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
         wallpaper.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) + 1)
         wallpaper.ignoresMouseEvents = true
         wallpaper.isReleasedWhenClosed = false
@@ -51,10 +55,46 @@ enum DesktopHitTests {
         guard NSWindow.windowNumber(at: interior, belowWindowWithWindowNumber: 0) == settings.windowNumber else {
             fatalError("Test window is covered. Run from an interactive desktop.")
         }
-        precondition(!tester.isDesktop(at: interior, wallpaper: wallpaper))
-        precondition(!tester.isDesktop(at: NSPoint(x: screen.frame.midX, y: screen.frame.maxY - 1),
-                                       wallpaper: wallpaper))
-        print("PASS: application window and menu bar excluded")
+        precondition(!tester.allowsInteraction(at: interior, wallpaper: wallpaper))
+        print("PASS: application window excluded")
+
+        // Menu dropdowns and popovers should never become desktop input. A
+        // status-level window is eligible only in the bar strip in the live hit test.
+        precondition(DesktopHitTest.classify(layer: Int(CGWindowLevelForKey(.popUpMenuWindow)),
+                                             bundle: "com.apple.finder") == .other)
+        precondition(DesktopHitTest.classify(layer: Int(CGWindowLevelForKey(.dockWindow)),
+                                             bundle: "example.app") == .other)
+        func receiver(at point: NSPoint) -> DesktopHitTest.Receiver {
+            let number = NSWindow.windowNumber(at: point, belowWindowWithWindowNumber: 0)
+            guard number > 0,
+                  let record = (CGWindowListCopyWindowInfo(.optionIncludingWindow, CGWindowID(number)) as? [[String: Any]])?.first,
+                  let layer = record[kCGWindowLayer as String] as? Int else { return .other }
+            let pid = record[kCGWindowOwnerPID as String] as? Int32
+            let bundle = pid.flatMap { NSRunningApplication(processIdentifier: $0)?.bundleIdentifier }
+            return DesktopHitTest.classify(layer: layer, bundle: bundle)
+        }
+        // Query actual native receivers rather than assuming the Dock is centered
+        // at the bottom or requiring the user to move the pointer over the bar.
+        let frame = screen.frame
+        let bar = stride(from: frame.minX + 6, to: frame.maxX, by: 48).map {
+            NSPoint(x: $0, y: frame.maxY - 5)
+        }
+        let bottomEdge = stride(from: frame.minX + 8, to: frame.maxX, by: 32).map {
+            NSPoint(x: $0, y: frame.minY + 8)
+        }
+        let sideEdges = stride(from: frame.minY + 8, to: frame.maxY, by: 32).flatMap {
+            [NSPoint(x: frame.minX + 8, y: $0), NSPoint(x: frame.maxX - 8, y: $0)]
+        }
+        for (points, target, label) in [(bar, DesktopHitTest.Receiver.menuBar, "menu bar"),
+                                        (bottomEdge + sideEdges, .dock, "Dock")] {
+            if let point = points.first(where: { receiver(at: $0) == target }),
+               wallpaper.occlusionState.contains(.visible), wallpaper.isOnActiveSpace {
+                precondition(tester.allowsInteraction(at: point, wallpaper: wallpaper))
+                print("PASS: actual \(label) receiver accepted")
+            } else {
+                print("SKIP: \(label) unavailable or wallpaper occluded")
+            }
+        }
 
         // Test-only cross-check: use a single snapshot of window bounds and layers to
         // locate a point outside every normal application window. System UI regularly
@@ -74,7 +114,7 @@ enum DesktopHitTests {
             for x in stride(from: area.minX, to: area.maxX, by: 12) {
                 let point = CGPoint(x: x, y: y)
                 let quartz = CGPoint(x: x, y: anchor.frame.maxY - y)
-                if !coverBounds.contains(where: { $0.contains(quartz) }) && tester.isDesktop(at: point, wallpaper: wallpaper) {
+                if !coverBounds.contains(where: { $0.contains(quartz) }) && tester.allowsInteraction(at: point, wallpaper: wallpaper) {
                     exposed = point
                     break
                 }
@@ -92,10 +132,10 @@ enum DesktopHitTests {
         settings.orderFrontRegardless()
         settle(0.3)
         precondition(NSWindow.windowNumber(at: exposed, belowWindowWithWindowNumber: 0) == settings.windowNumber)
-        precondition(!tester.isDesktop(at: exposed, wallpaper: wallpaper))
+        precondition(!tester.allowsInteraction(at: exposed, wallpaper: wallpaper))
         settings.close()
         settle(0.3)
-        precondition(tester.isDesktop(at: exposed, wallpaper: wallpaper))
+        precondition(tester.allowsInteraction(at: exposed, wallpaper: wallpaper))
         print("PASS: covering and uncovering the same point changes eligibility")
     }
 }

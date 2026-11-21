@@ -1,7 +1,10 @@
 import AppKit
+import WidgetKit
 
 @MainActor
 final class WallpaperDelegate: NSObject, NSApplicationDelegate {
+    private var store: SettingsStore?
+    private var pendingCommands: [WidgetCommand] = []
     private var manager: DesktopManager?
     private var controls: WallpaperControls?
     private var diagnostics: DesktopDiagnostics?
@@ -23,9 +26,12 @@ final class WallpaperDelegate: NSObject, NSApplicationDelegate {
         } else {
             store = SettingsStore()
         }
+        self.store = store
         let manager = DesktopManager(store: store)
         self.manager = manager
         controls = WallpaperControls(store: store, status: { [weak manager] in manager?.status ?? "Starting" })
+        for command in pendingCommands { handle(command) }
+        pendingCommands.removeAll()
         if testing {
             var sample: Double = 5
             if let index = args.firstIndex(of: "--sample-seconds") {
@@ -51,6 +57,28 @@ final class WallpaperDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for command in urls.compactMap(WidgetCommand.init(url:)) {
+            if store == nil {
+                // Launch Services may deliver URL events before didFinishLaunching.
+                pendingCommands.append(command)
+            } else {
+                handle(command)
+            }
+        }
+    }
+
+    private func handle(_ command: WidgetCommand) {
+        guard let store else { return }
+        if command == .settings {
+            controls?.openSettings()
+        } else {
+            var updated = store.settings
+            command.apply(to: &updated)
+            if updated != store.settings { store.settings = updated }
+        }
+    }
+
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         controls?.openSettings()
         return true
@@ -68,6 +96,30 @@ final class WallpaperDelegate: NSObject, NSApplicationDelegate {
             self.temporarySuite = nil
         }
     }
+}
+
+// Read the widget configuration for this bundle without starting another wallpaper
+// manager, opening Settings or changing the user's widgets.
+if CommandLine.arguments.contains("--widget-status") {
+    DispatchQueue.main.asyncAfter(deadline: .now() + 12) {
+        fputs("Timed out while querying WidgetKit.\n", stderr)
+        exit(2)
+    }
+    WidgetCenter.shared.getCurrentConfigurations { result in
+        switch result {
+        case .success(let entries):
+            let controls = entries.filter { $0.kind == "FluidWallpaperControls" }
+            print("Configured Fluid Wallpaper widgets: \(controls.count)")
+            for entry in controls {
+                print("kind=\(entry.kind) family=\(entry.family)")
+            }
+            exit(0)
+        case .failure(let error):
+            fputs("WidgetKit query failed: \(error.localizedDescription)\n", stderr)
+            exit(1)
+        }
+    }
+    dispatchMain()
 }
 
 MainActor.assumeIsolated {

@@ -30,7 +30,7 @@ struct SettingsView: View {
                 slider("Color cycle speed", $store.settings.colorSpeed, 0...2)
             }
             Section("Pointer") {
-                Toggle("Stir fluid over the exposed desktop", isOn: $store.settings.mouseEnabled)
+                Toggle("Stir over the desktop, Dock and menu bar", isOn: $store.settings.mouseEnabled)
                 Group {
                     slider("Strength", $store.settings.mouseStrength, 0.1...3)
                     slider("Radius", $store.settings.mouseRadius, 0.01...0.15, percent: true)
