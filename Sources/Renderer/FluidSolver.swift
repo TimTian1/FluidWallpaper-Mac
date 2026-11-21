@@ -22,11 +22,15 @@ final class FluidSolver {
   let queue: MTLCommandQueue
   private var kernels: [String: MTLComputePipelineState] = [:]
   private let display: MTLRenderPipelineState
+  private let blackDisplay: MTLRenderPipelineState
   private var grid: Grid?
 
   private final class Grid {
     var velocity, dye, pressure: PingPong
-    let curl, divergence, highlights, spread, lighting: MTLTexture
+    // Confinement consumes curl before the divergence pass overwrites this field.
+    let curlOrDivergence: MTLTexture
+    // The spread pass consumes the mask before finishLight replaces it with the result.
+    let maskOrLighting, spread: MTLTexture
     var needsSeed = true
     init(device: MTLDevice, width: Int, height: Int) throws {
       func texture(_ format: MTLPixelFormat, _ w: Int, _ h: Int, _ label: String) throws
@@ -49,13 +53,11 @@ final class FluidSolver {
       velocity = try pair(.rg16Float, width, height, "Velocity")
       pressure = try pair(.r16Float, width, height, "Pressure")
       dye = try pair(.rgba16Float, width * 3, height * 3, "Dye")
-      curl = try texture(.r16Float, width, height, "Curl")
-      divergence = try texture(.r16Float, width, height, "Divergence")
+      curlOrDivergence = try texture(.r16Float, width, height, "Curl / divergence")
       let w = max(8, width / 2)
       let h = max(8, height / 2)
-      highlights = try texture(.rgba16Float, w, h, "Highlights")
+      maskOrLighting = try texture(.rgba16Float, w, h, "Highlights / final lighting")
       spread = try texture(.rgba16Float, w, h, "Horizontal bloom and rays")
-      lighting = try texture(.rgba16Float, w, h, "Lighting")
     }
   }
 
@@ -75,8 +77,17 @@ final class FluidSolver {
     let desc = MTLRenderPipelineDescriptor()
     desc.colorAttachments[0].pixelFormat = .bgra8Unorm
     desc.vertexFunction = try shader("fullscreen")
-    desc.fragmentFunction = try shader("displayFluid")
-    display = try device.makeRenderPipelineState(descriptor: desc)
+    // Most desktops use the default black background. Specialize its blend once, so the
+    // full-resolution fragment pass can omit the per-pixel background multiply and add.
+    let constants = MTLFunctionConstantValues()
+    func displayPipeline(black: Bool) throws -> MTLRenderPipelineState {
+      var black = black
+      constants.setConstantValue(&black, type: .bool, index: 0)
+      desc.fragmentFunction = try lib.makeFunction(name: "displayFluid", constantValues: constants)
+      return try device.makeRenderPipelineState(descriptor: desc)
+    }
+    display = try displayPipeline(black: false)
+    blackDisplay = try displayPipeline(black: true)
     for name in [
       "seedVelocity", "seedDye", "zeroField", "curlField", "confine", "divergenceField",
       "pressureStep", "project", "transportVelocity", "transportDye", "highlights", "lightSpread",
@@ -106,7 +117,9 @@ final class FluidSolver {
     if grid?.velocity.read.width != width || grid?.velocity.read.height != height {
       grid = try Grid(device: device, width: width, height: height)
     }
-    guard let g = grid, let compute = buffer.makeComputeCommandEncoder() else {
+    // Device-created tracked textures are bound directly to this serial encoder.
+    // Metal orders reads and writes even when two passes reuse the same texture.
+    guard let g = grid, let compute = buffer.makeComputeCommandEncoder(dispatchType: .serial) else {
       throw FluidGPUError.unavailable("Cannot start fluid compute pass")
     }
     compute.label = "Velocity, pressure, dye and lighting"
@@ -122,7 +135,6 @@ final class FluidSolver {
         MTLSize(width: out.width, height: out.height, depth: 1),
         threadsPerThreadgroup: MTLSize(
           width: w, height: min(8, pipeline.maxTotalThreadsPerThreadgroup / w), depth: 1))
-      compute.memoryBarrier(scope: .textures)
     }
     if g.needsSeed {
       dispatch("seedVelocity", g.velocity.read)
@@ -130,21 +142,32 @@ final class FluidSolver {
       dispatch("zeroField", g.pressure.read)
       g.needsSeed = false
     }
-    dispatch("curlField", g.velocity.read, g.curl)
-    dispatch("confine", g.velocity.read, g.curl, g.velocity.write)
+    dispatch("curlField", g.velocity.read, g.curlOrDivergence)
+    dispatch("confine", g.velocity.read, g.curlOrDivergence, g.velocity.write)
     g.velocity.flip()
-    dispatch("divergenceField", g.velocity.read, g.divergence)
+    dispatch("divergenceField", g.velocity.read, g.curlOrDivergence)
     // Damp only the previous frame's pressure estimate, like the upstream clear pass.
     // Folding that scale into the first Jacobi iteration saves an entire grid dispatch.
     let steps = min(width, height) <= 96 ? 5 : (min(width, height) <= 144 ? 8 : 12)
+    guard let pressure = kernels["pressureStep"] else {
+      preconditionFailure("Missing pressure kernel")
+    }
+    compute.setComputePipelineState(pressure)
+    compute.setTexture(g.curlOrDivergence, index: 1)
+    let lanes = pressure.threadExecutionWidth
+    let group = MTLSize(
+      width: lanes, height: min(8, pressure.maxTotalThreadsPerThreadgroup / lanes), depth: 1)
+    let cells = MTLSize(width: width, height: height, depth: 1)
     var priorWeight: Float = 0.8
     compute.setBytes(&priorWeight, length: MemoryLayout<Float>.size, index: 1)
-    dispatch("pressureStep", g.pressure.read, g.divergence, g.pressure.write)
-    g.pressure.flip()
-    priorWeight = 1
-    compute.setBytes(&priorWeight, length: MemoryLayout<Float>.size, index: 1)
-    for _ in 1..<steps {
-      dispatch("pressureStep", g.pressure.read, g.divergence, g.pressure.write)
+    for step in 0..<steps {
+      if step == 1 {
+        priorWeight = 1
+        compute.setBytes(&priorWeight, length: MemoryLayout<Float>.size, index: 1)
+      }
+      compute.setTexture(g.pressure.read, index: 0)
+      compute.setTexture(g.pressure.write, index: 2)
+      compute.dispatchThreads(cells, threadsPerThreadgroup: group)
       g.pressure.flip()
     }
     dispatch("project", g.velocity.read, g.pressure.read, g.velocity.write)
@@ -154,18 +177,19 @@ final class FluidSolver {
     dispatch("transportDye", g.velocity.read, g.dye.read, g.dye.write)
     g.dye.flip()
     if frame.lighting.x > 0 || frame.lighting.y > 0 {
-      dispatch("highlights", g.dye.read, g.highlights)
-      dispatch("lightSpread", g.highlights, g.spread)
-      dispatch("finishLight", g.spread, g.lighting)
+      dispatch("highlights", g.dye.read, g.maskOrLighting)
+      dispatch("lightSpread", g.maskOrLighting, g.spread)
+      dispatch("finishLight", g.spread, g.maskOrLighting)
     }
     compute.endEncoding()
     guard let render = buffer.makeRenderCommandEncoder(descriptor: target) else {
       throw FluidGPUError.unavailable("Cannot start wallpaper composite")
     }
     render.label = "Retina composite"
-    render.setRenderPipelineState(display)
+    let black = frame.background.x == 0 && frame.background.y == 0 && frame.background.z == 0
+    render.setRenderPipelineState(black ? blackDisplay : display)
     render.setFragmentTexture(g.dye.read, index: 0)
-    render.setFragmentTexture(g.lighting, index: 1)
+    render.setFragmentTexture(g.maskOrLighting, index: 1)
     render.setFragmentBytes(&frame, length: MemoryLayout<FluidFrame>.stride, index: 0)
     render.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
     render.endEncoding()

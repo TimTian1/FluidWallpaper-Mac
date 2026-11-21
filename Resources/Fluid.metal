@@ -14,16 +14,16 @@ struct Frame {
     Emitter first, second, third, mouse;
 };
 
-typedef texture2d<float, access::read> Source;
+typedef texture2d<float, access::sample> Source;
 typedef texture2d<float, access::write> Target;
 typedef texture2d<float, access::sample> Field;
 constexpr sampler linearSampler(coord::normalized, address::clamp_to_edge, filter::linear);
 
-inline bool outside(uint2 p, Target t) { return p.x >= t.get_width() || p.y >= t.get_height(); }
+// Each dispatch covers exactly the output extent (dispatchThreads on Apple Silicon).
+constexpr sampler gridSampler(coord::pixel, address::clamp_to_edge, filter::nearest);
 inline float2 center(uint2 p, Target t) { return (float2(p) + 0.5) / float2(t.get_width(), t.get_height()); }
 inline float4 neighbor(Source t, uint2 p, int dx, int dy) {
-    int2 q = clamp(int2(p) + int2(dx, dy), int2(0), int2(t.get_width() - 1, t.get_height() - 1));
-    return t.read(uint2(q));
+    return t.sample(gridSampler, float2(p) + float2(dx, dy) + 0.5);
 }
 inline float gaussian(float2 uv, Emitter e, float aspect) {
     float2 r = (uv - e.motion.xy) * float2(aspect, 1);
@@ -31,16 +31,12 @@ inline float gaussian(float2 uv, Emitter e, float aspect) {
 }
 
 kernel void seedVelocity(Target out [[texture(0)]], uint2 p [[thread_position_in_grid]]) {
-    if (outside(p, out))
-        return;
     float2 uv = center(p, out);
     float2 swirl = float2(sin(uv.y * 14 + cos(uv.x * 7)), cos(uv.x * 14 + sin(uv.y * 9)));
     out.write(float4(12 * swirl, 0, 0), p);
 }
 kernel void seedDye(Target out [[texture(0)]], constant Frame &f [[buffer(0)]],
                     uint2 p [[thread_position_in_grid]]) {
-    if (outside(p, out))
-        return;
     float2 uv = center(p, out);
     // Fold an initial sheet of dye; subsequent frames transport it with the velocity field.
     float2 q = uv;
@@ -54,21 +50,16 @@ kernel void seedDye(Target out [[texture(0)]], constant Frame &f [[buffer(0)]],
     out.write(float4(ink * bands * (0.16 + ridge * 0.53), 1), p);
 }
 kernel void zeroField(Target out [[texture(0)]], uint2 p [[thread_position_in_grid]]) {
-    if (!outside(p, out))
-        out.write(0, p);
+    out.write(0, p);
 }
 kernel void curlField(Source v [[texture(0)]], Target out [[texture(1)]],
                       uint2 p [[thread_position_in_grid]]) {
-    if (outside(p, out))
-        return;
     float curl =
         neighbor(v, p, 1, 0).y - neighbor(v, p, -1, 0).y - neighbor(v, p, 0, 1).x + neighbor(v, p, 0, -1).x;
     out.write(float4(curl * 0.5), p);
 }
 kernel void confine(Source v [[texture(0)]], Source curl [[texture(1)]], Target out [[texture(2)]],
                     constant Frame &f [[buffer(0)]], uint2 p [[thread_position_in_grid]]) {
-    if (outside(p, out))
-        return;
     float2 dir = float2(abs(neighbor(curl, p, 0, 1).x) - abs(neighbor(curl, p, 0, -1).x),
                         abs(neighbor(curl, p, -1, 0).x) - abs(neighbor(curl, p, 1, 0).x));
     float2 force = dir / (length(dir) + 0.0001) * 23.0 * curl.read(p).x;
@@ -76,8 +67,6 @@ kernel void confine(Source v [[texture(0)]], Source curl [[texture(1)]], Target 
 }
 kernel void divergenceField(Source v [[texture(0)]], Target out [[texture(1)]],
                             uint2 p [[thread_position_in_grid]]) {
-    if (outside(p, out))
-        return;
     float2 velocity = v.read(p).xy;
     float left = p.x == 0 ? -velocity.x : neighbor(v, p, -1, 0).x;
     float right = p.x + 1 == v.get_width() ? -velocity.x : neighbor(v, p, 1, 0).x;
@@ -87,24 +76,18 @@ kernel void divergenceField(Source v [[texture(0)]], Target out [[texture(1)]],
 }
 kernel void pressureStep(Source pressure [[texture(0)]], Source div [[texture(1)]], Target out [[texture(2)]],
                          constant float &priorWeight [[buffer(1)]], uint2 p [[thread_position_in_grid]]) {
-    if (outside(p, out))
-        return;
     float sum = neighbor(pressure, p, -1, 0).x + neighbor(pressure, p, 1, 0).x +
                 neighbor(pressure, p, 0, -1).x + neighbor(pressure, p, 0, 1).x;
     out.write(float4((sum * priorWeight - div.read(p).x) * 0.25), p);
 }
 kernel void project(Source v [[texture(0)]], Source pressure [[texture(1)]], Target out [[texture(2)]],
                     uint2 p [[thread_position_in_grid]]) {
-    if (outside(p, out))
-        return;
     float2 grad = float2(neighbor(pressure, p, 1, 0).x - neighbor(pressure, p, -1, 0).x,
                          neighbor(pressure, p, 0, 1).x - neighbor(pressure, p, 0, -1).x);
     out.write(float4(v.read(p).xy - grad, 0, 0), p);
 }
 kernel void transportVelocity(Field v [[texture(0)]], Target out [[texture(1)]],
                               constant Frame &f [[buffer(0)]], uint2 p [[thread_position_in_grid]]) {
-    if (outside(p, out))
-        return;
     float2 uv = center(p, out);
     float2 cell = 1.0 / float2(v.get_width(), v.get_height());
     float2 from = uv - f.simulation.x * v.sample(linearSampler, uv).xy * cell;
@@ -118,8 +101,6 @@ kernel void transportVelocity(Field v [[texture(0)]], Target out [[texture(1)]],
 }
 kernel void transportDye(Field v [[texture(0)]], Field dye [[texture(1)]], Target out [[texture(2)]],
                          constant Frame &f [[buffer(0)]], uint2 p [[thread_position_in_grid]]) {
-    if (outside(p, out))
-        return;
     float2 uv = center(p, out);
     float2 from =
         uv - f.simulation.x * v.sample(linearSampler, uv).xy / float2(v.get_width(), v.get_height());
@@ -144,8 +125,6 @@ kernel void transportDye(Field v [[texture(0)]], Field dye [[texture(1)]], Targe
 // Effects run at a fraction of dye resolution. Alpha carries the radial light mask.
 kernel void highlights(Field dye [[texture(0)]], Target out [[texture(1)]],
                        uint2 p [[thread_position_in_grid]]) {
-    if (outside(p, out))
-        return;
     float3 c = dye.sample(linearSampler, center(p, out)).rgb;
     float br = max(c.r, max(c.g, c.b));
     out.write(float4(c * smoothstep(0.13, 0.85, br), 1 - min(0.8, br)), p);
@@ -159,8 +138,6 @@ inline float3 blur(Field t, float2 uv, float2 step) {
 }
 kernel void lightSpread(Field mask [[texture(0)]], Target out [[texture(1)]], constant Frame &f [[buffer(0)]],
                         uint2 p [[thread_position_in_grid]]) {
-    if (outside(p, out))
-        return;
     float2 uv = center(p, out);
     float3 bloom = 0;
     if (f.lighting.x > 0)
@@ -181,8 +158,6 @@ kernel void lightSpread(Field mask [[texture(0)]], Target out [[texture(1)]], co
 }
 kernel void finishLight(Field spread [[texture(0)]], Target out [[texture(1)]],
                         constant Frame &f [[buffer(0)]], uint2 p [[thread_position_in_grid]]) {
-    if (outside(p, out))
-        return;
     float2 uv = center(p, out);
     float3 bloom = f.lighting.x > 0 ? blur(spread, uv, float2(0, 1.8 / spread.get_height())) : float3(0);
     out.write(float4(bloom, spread.sample(linearSampler, uv).a), p);
@@ -195,6 +170,7 @@ vertex Vertex fullscreen(uint index [[vertex_id]]) {
     float2 uv = float2((index << 1) & 2, index & 2);
     return {float4(uv * float2(2, -2) + float2(-1, 1), 0, 1), uv};
 }
+constant bool blackBackground [[function_constant(0)]];
 fragment float4 displayFluid(Vertex in [[stage_in]], Field dye [[texture(0)]], Field fx [[texture(1)]],
                              constant Frame &f [[buffer(0)]]) {
     float3 ink = dye.sample(linearSampler, in.uv).rgb;
@@ -205,5 +181,7 @@ fragment float4 displayFluid(Vertex in [[stage_in]], Field dye [[texture(0)]], F
     }
     // Use a shoulder for HDR dye concentrations, with true black in empty regions.
     float3 mapped = ink * 1.65 / (0.63 + ink);
+    if (blackBackground)
+        return float4(saturate(mapped), 1);
     return float4(saturate(f.background.rgb + (1 - f.background.rgb) * mapped), 1);
 }
