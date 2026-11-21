@@ -1,0 +1,17 @@
+/build/
+/dist/
+/DerivedData/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+*.dSYM/
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.p8
+*.key
+*.pem
+*.keychain*
+.env*
+*.log
+
