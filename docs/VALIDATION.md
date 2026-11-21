@@ -25,6 +25,8 @@ The measured rates count completed Metal command buffers. They do not independen
 
 ² Resident memory measured at the end of each interval. It is distinct from Metal's tracked allocation size.
 
+The app extracted from the local release ZIP also ran normally in the menu bar during a three-minute observation on AC power, with the desktop alternately visible and covered. Nineteen `ps` samples spaced ten seconds apart ranged from 73.47 to 75.66 MiB RSS. The last sample was 75.59 MiB. These are short-term resident-memory observations, not a multi-hour leak test.
+
 ## Rendering, controls and packaging
 
 - The app compiled with the standalone Apple Command Line Tools on this Mac. The source bundle contains a shared Xcode scheme. The workflow records the runner’s Xcode version and preserves its build log.
