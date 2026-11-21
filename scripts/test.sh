@@ -6,6 +6,8 @@ xcrun swiftc -swift-version 5 -D SETTINGS_TESTS Sources/Controls/WallpaperSettin
 build/tests/settings
 xcrun swiftc -swift-version 5 Sources/Controls/WallpaperSettings.swift Sources/Desktop/RenderPolicy.swift Tests/RenderPolicyTests.swift -o build/tests/policy
 build/tests/policy
+xcrun swiftc -swift-version 5 Sources/Renderer/PointerMotion.swift Tests/PointerMotionTests.swift -o build/tests/pointer
+build/tests/pointer
 xcrun swiftc -swift-version 5 -O Sources/Controls/WallpaperSettings.swift Sources/Renderer/{FluidFrame,FluidSolver}.swift Tests/RendererTests.swift -o build/tests/renderer
 build/tests/renderer "$@"
 

@@ -36,7 +36,7 @@ final class WallpaperControls: NSObject, NSMenuDelegate, NSWindowDelegate {
         menu.addItem(.separator())
         add("Settings…", #selector(showSettings), key: ",")
         add(store.settings.manuallyPaused ? "Resume Animation" : "Pause Animation", #selector(togglePause))
-        add("Mouse Interaction", #selector(toggleMouse)).state = store.settings.mouseEnabled ? .on : .off
+        add("Desktop Mouse Interaction", #selector(toggleMouse)).state = store.settings.mouseEnabled ? .on : .off
         let quality = menu.addItem(withTitle: "Quality Preset", action: nil, keyEquivalent: "")
         let choices = NSMenu()
         for mode in PerformanceMode.allCases {

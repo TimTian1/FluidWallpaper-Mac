@@ -55,7 +55,8 @@ final class FluidSurface: MTKView {
   private var requestedFPS = 0
   private var previousTime: CFTimeInterval?
   private var elapsed: Double = 0
-  private var previousPointer: SIMD2<Float>?
+  private var pointerMotion = PointerMotion()
+  private let hitTester = DesktopHitTest()
   var measuredFPS: Double { requestedFPS == 0 ? 0 : statistics.snapshot.fps }
   var gpuMilliseconds: Double { requestedFPS == 0 ? 0 : statistics.snapshot.gpu }
   var completedFrames: UInt64 { statistics.snapshot.frames }
@@ -84,7 +85,20 @@ final class FluidSurface: MTKView {
   }
   required init(coder: NSCoder) { fatalError("Initialize FluidSurface with its settings") }
 
-  func apply(_ settings: WallpaperSettings) { self.settings = settings }
+  override func viewDidMoveToWindow() {
+    super.viewDidMoveToWindow()
+    pointerMotion.reset()
+  }
+
+  override func viewDidChangeBackingProperties() {
+    super.viewDidChangeBackingProperties()
+    pointerMotion.reset()
+  }
+
+  func apply(_ settings: WallpaperSettings) {
+    if self.settings.mouseEnabled != settings.mouseEnabled { pointerMotion.reset() }
+    self.settings = settings
+  }
 
   func schedule(fps: Int) {
     let next = max(0, min(60, fps))
@@ -93,7 +107,7 @@ final class FluidSurface: MTKView {
     if next > 0 { renderFailure = nil }
     requestedFPS = next
     previousTime = nil
-    previousPointer = nil
+    pointerMotion.reset()
     statistics.resetInterval()
     if next > 0 { preferredFramesPerSecond = next }
     isPaused = next == 0
@@ -108,12 +122,15 @@ final class FluidSurface: MTKView {
     renderLog.error("Paused after render failure: \(message,privacy:.public)")
   }
 
-  private func pointerPosition() -> SIMD2<Float>? {
-    guard settings.mouseEnabled, let window, bounds.width > 0, bounds.height > 0 else { return nil }
-    let local = convert(window.convertPoint(fromScreen: NSEvent.mouseLocation), from: nil)
-    guard bounds.contains(local) else { return nil }
-    let y = Float((local.y - bounds.minY) / bounds.height)
-    return SIMD2(Float((local.x - bounds.minX) / bounds.width), isFlipped ? y : 1 - y)
+  private func interactivePointer(at time: Double) -> PointerImpulse? {
+    guard settings.mouseEnabled, let window else { return nil }
+    // Each surface fills its borderless wallpaper window. AppKit screen coordinates
+    // and frame dimensions are in points, including on mixed-Retina displays.
+    let point = NSEvent.mouseLocation
+    let hitTester = self.hitTester
+    return pointerMotion.sample(at: point, in: window.frame, time: time) {
+      hitTester.isDesktop(at: $0, wallpaper: window)
+    }
   }
 
   override func draw(_ dirtyRect: NSRect) {
@@ -130,17 +147,12 @@ final class FluidSurface: MTKView {
     previousTime = now
     let dt = interval * settings.speed
     elapsed += dt
-    let mouse = pointerPosition()
-    var mouseSpeed = SIMD2<Float>.zero
-    if let mouse, let last = previousPointer {
-      mouseSpeed = (mouse - last) / Float(interval)
-    }
-    previousPointer = mouse
+    let pointer = interactivePointer(at: now)
     let (width, height) = FluidSolver.dimensions(
       size: drawableSize, resolution: settings.resolution)
     var frame = FluidFrame(
       settings: settings, dt: Float(dt), elapsed: Float(elapsed), width: width,
-      height: height, pointer: mouse, pointerSpeed: mouseSpeed)
+      height: height, pointer: pointer?.position, pointerSpeed: pointer?.velocity ?? .zero)
     target.colorAttachments[0].loadAction = .dontCare
     do {
       try solver.encode(buffer: buf, target: target, width: width, height: height, frame: &frame)

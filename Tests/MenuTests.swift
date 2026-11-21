@@ -34,10 +34,10 @@ enum MenuTests {
         update()
         choose("Resume Animation", in: menu)
         precondition(!store.settings.manuallyPaused)
-        choose("Mouse Interaction", in: menu)
+        choose("Desktop Mouse Interaction", in: menu)
         precondition(!store.settings.mouseEnabled)
         update()
-        precondition(menu.item(withTitle: "Mouse Interaction")?.state == .off)
+        precondition(menu.item(withTitle: "Desktop Mouse Interaction")?.state == .off)
         guard let submenu = menu.item(withTitle: "Quality Preset")?.submenu else {
             fatalError("Missing quality choices")
         }
