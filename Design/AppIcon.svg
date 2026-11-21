@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+ <defs>
+  <radialGradient id="night"><stop stop-color="#222555"/><stop offset="1" stop-color="#090b1e"/></radialGradient>
+  <linearGradient id="dye" x2="0.9" y2="1"><stop stop-color="#42ffdf"/><stop offset="0.4" stop-color="#51a5ff"/><stop offset="0.68" stop-color="#875bfe"/><stop offset="1" stop-color="#ff61c5"/></linearGradient>
+ </defs>
+ <rect x="56" y="56" width="912" height="912" rx="211" fill="url(#night)"/>
+ <path fill="url(#dye)" d="M718 266c-112-70-280-30-373 62-113 112-135 262-43 333-36-121 47-234 164-261 116-27 173 16 176 75 3 51-42 83-78 88 82 7 156-48 167-133 9-67-33-122-104-139 35-12 63-14 91-25zM306 758c112 70 280 30 373-62 113-112 135-262 43-333 36 121-47 234-164 261-116 27-173-16-176-75-3-51 42-83 78-88-82-7-156 48-167 133-9 67 33 122 104 139-35 12-63 14-91 25z"/>
+</svg>
