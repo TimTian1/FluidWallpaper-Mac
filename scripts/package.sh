@@ -4,6 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 app=${1:-build/FluidWallpaper.app}
 test -x "$app/Contents/MacOS/FluidWallpaper"
+widget="$app/Contents/PlugIns/FluidWallpaperWidget.appex"
+test -x "$widget/Contents/MacOS/FluidWallpaperWidget"
+test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$widget/Contents/Info.plist")" = 'com.apple.widgetkit-extension'
+codesign --verify --strict "$widget"
 cmp Resources/Fluid.metal "$app/Contents/Resources/Fluid.metal"
 cmp Resources/Upstream-LICENSE.txt "$app/Contents/Resources/Upstream-LICENSE.txt"
 codesign --verify --deep --strict "$app"

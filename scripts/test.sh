@@ -4,6 +4,8 @@ cd "$(dirname "$0")/.."
 mkdir -p build/tests
 xcrun swiftc -swift-version 5 -D SETTINGS_TESTS Sources/Controls/WallpaperSettings.swift Tests/SettingsTests.swift -o build/tests/settings
 build/tests/settings
+xcrun swiftc -swift-version 5 Sources/Controls/WallpaperSettings.swift Sources/Desktop/WidgetCommand.swift Tests/WidgetCommandTests.swift -o build/tests/widget-commands
+build/tests/widget-commands
 xcrun swiftc -swift-version 5 Sources/Controls/WallpaperSettings.swift Sources/Desktop/RenderPolicy.swift Tests/RenderPolicyTests.swift -o build/tests/policy
 build/tests/policy
 xcrun swiftc -swift-version 5 Sources/Renderer/PointerMotion.swift Tests/PointerMotionTests.swift -o build/tests/pointer

@@ -10,6 +10,13 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 xcrun --sdk macosx swiftc -swift-version 5 -O -whole-module-optimization \
     -sdk "$(xcrun --sdk macosx --show-sdk-path)" -target arm64-apple-macos13.0 \
     Sources/*/*.swift -o "$app/Contents/MacOS/FluidWallpaper"
+widget="$app/Contents/PlugIns/FluidWallpaperWidget.appex"
+mkdir -p "$widget/Contents/MacOS"
+xcrun --sdk macosx swiftc -swift-version 5 -O -whole-module-optimization \
+    -sdk "$(xcrun --sdk macosx --show-sdk-path)" -target arm64-apple-macos14.0 \
+    -parse-as-library -application-extension -Xlinker -e -Xlinker _NSExtensionMain Widget/*.swift -o "$widget/Contents/MacOS/FluidWallpaperWidget"
+cp Widget/Info.plist "$widget/Contents/"
+codesign --force --sign - --timestamp=none --entitlements Config/Widget.entitlements "$widget"
 cp Config/Info.plist "$app/Contents/"
 cp Resources/{AppIcon.icns,Fluid.metal,Upstream-LICENSE.txt} LICENSE "$app/Contents/Resources/"
 codesign --force --sign - --timestamp=none "$app"

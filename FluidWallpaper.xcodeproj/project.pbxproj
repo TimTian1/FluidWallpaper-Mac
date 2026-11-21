@@ -81,6 +81,12 @@
 			path = "Sources/Desktop/RenderPolicy.swift";
 			sourceTree = SOURCE_ROOT;
 		};
+		C9E15D1BC026CEC68CA7AAD3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "Sources/Desktop/WidgetCommand.swift";
+			sourceTree = SOURCE_ROOT;
+		};
 		B6D4D99DD7D817E8B820B870 = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -107,6 +113,10 @@
 			isa = PBXBuildFile;
 			fileRef = 065BC7CC0804F5E16D2911F1;
 		};
+		7F8D9A57348A42F7EB2DD9F5 = {
+			isa = PBXBuildFile;
+			fileRef = C9E15D1BC026CEC68CA7AAD3;
+		};
 		249E23FE23A398C569B11898 = {
 			isa = PBXBuildFile;
 			fileRef = B6D4D99DD7D817E8B820B870;
@@ -114,7 +124,7 @@
 		C3CDF080170CBB96D3EDF1C5 = {
 			isa = PBXGroup;
 			name = Desktop;
-			children = ( C0A9F4D8CB7F12C8E0F3302F, EC678042CFBA9D028C768A0C, 77FF3520C600F56E21F8A584, 479048DAA82F1288CCE9703A, 065BC7CC0804F5E16D2911F1, B6D4D99DD7D817E8B820B870 , );
+			children = ( C0A9F4D8CB7F12C8E0F3302F, EC678042CFBA9D028C768A0C, 77FF3520C600F56E21F8A584, 479048DAA82F1288CCE9703A, 065BC7CC0804F5E16D2911F1, C9E15D1BC026CEC68CA7AAD3, B6D4D99DD7D817E8B820B870 , );
 			sourceTree = "<group>";
 		};
 		552B73B6A03D0F3D04BB49D8 = {
@@ -206,7 +216,7 @@
 		36D0981B3375D78BE03EA987 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ( 91D92A570CB69BCE4F6B9144, 37F30C44FD1E3E7674391FF1, A57A1E5A27B6C2B74D5772A0, 1714C685F4278DAF70C87329, 49A08634731E0358716B93E8, 998B3C95A20D79248CA3A82F, 86E8B7B8D84EDBA5689598B7, AF9188B4D1B05DF9364C3C72, 8F825A03F0A33D0C1861DED2, 249E23FE23A398C569B11898, F0012EF530A52CF97ED026EB, AC766946DF2C63A46C917773, 522EC34D5CD711E65EA8A343, 21BB181BCD97554E595763E0 , );
+			files = ( 91D92A570CB69BCE4F6B9144, 37F30C44FD1E3E7674391FF1, A57A1E5A27B6C2B74D5772A0, 1714C685F4278DAF70C87329, 49A08634731E0358716B93E8, 998B3C95A20D79248CA3A82F, 86E8B7B8D84EDBA5689598B7, AF9188B4D1B05DF9364C3C72, 8F825A03F0A33D0C1861DED2, 7F8D9A57348A42F7EB2DD9F5, 249E23FE23A398C569B11898, F0012EF530A52CF97ED026EB, AC766946DF2C63A46C917773, 522EC34D5CD711E65EA8A343, 21BB181BCD97554E595763E0 , );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		0189424A5A60FED329FA868E = {
@@ -222,10 +232,67 @@
 			path = FluidWallpaper.app;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
+		CF4DBCCE42415EDF49CFC375 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "Widget/FluidWidget.swift";
+			sourceTree = SOURCE_ROOT;
+		};
+		A361DF2CE8FEBF45BE4E3A9B = {
+			isa = PBXBuildFile;
+			fileRef = CF4DBCCE42415EDF49CFC375;
+		};
+		7F4E510E4C8262BF6649E242 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "Widget/Info.plist";
+			sourceTree = SOURCE_ROOT;
+		};
+		F9D03006F7C2925B7A119A93 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = "Config/Widget.entitlements";
+			sourceTree = SOURCE_ROOT;
+		};
+		A0BEA633A5731EAFA52544CB = {
+			isa = PBXGroup;
+			name = Widget;
+			children = ( CF4DBCCE42415EDF49CFC375, 7F4E510E4C8262BF6649E242, F9D03006F7C2925B7A119A93 , );
+			sourceTree = "<group>";
+		};
+		3C95DAEA829D713A92CD0E56 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ( A361DF2CE8FEBF45BE4E3A9B , );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4D8E30BB785CDFA2192B2AEC = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = FluidWallpaperWidget.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		F5E3D54ABDE563327B5891D9 = {
+			isa = PBXBuildFile;
+			fileRef = 4D8E30BB785CDFA2192B2AEC;
+			settings = {
+				ATTRIBUTES = ( RemoveHeadersOnCopy , );
+			};
+		};
+		B85E0E49C45EB7ADECF5C1DE = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = ( F5E3D54ABDE563327B5891D9 , );
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		43327175E3C0E96DAA29407D = {
 			isa = PBXGroup;
 			name = Products;
-			children = ( 38A007151ABE87CC01A5B6E9 , );
+			children = ( 38A007151ABE87CC01A5B6E9, 4D8E30BB785CDFA2192B2AEC , );
 			sourceTree = "<group>";
 		};
 		E04D8B67B57DE1908EDB9283 = {
@@ -249,7 +316,7 @@
 		060038670D38D9DA9ACC0A19 = {
 			isa = PBXGroup;
 			name = "Fluid Wallpaper";
-			children = ( E04D8B67B57DE1908EDB9283, 642DF95ECB8EB649B1FC7142, 434BD6891590814FC78F5FBC, 43327175E3C0E96DAA29407D , );
+			children = ( E04D8B67B57DE1908EDB9283, A0BEA633A5731EAFA52544CB, 642DF95ECB8EB649B1FC7142, 434BD6891590814FC78F5FBC, 43327175E3C0E96DAA29407D , );
 			sourceTree = "<group>";
 		};
 		9E232BE73FECBBF8659C79E7 = {
@@ -316,12 +383,75 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		0614F6B4FF19065DCE186DED = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				PRODUCT_NAME = FluidWallpaperWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.TimTian1.FluidWallpaper.Widget;
+				INFOPLIST_FILE = "Widget/Info.plist";
+				CODE_SIGN_ENTITLEMENTS = "Config/Widget.entitlements";
+				GENERATE_INFOPLIST_FILE = NO;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SKIP_INSTALL = YES;
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ENABLE_APP_SANDBOX = YES;
+			};
+		};
+		5CA1ED98227ED21323271FC5 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				PRODUCT_NAME = FluidWallpaperWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.TimTian1.FluidWallpaper.Widget;
+				INFOPLIST_FILE = "Widget/Info.plist";
+				CODE_SIGN_ENTITLEMENTS = "Config/Widget.entitlements";
+				GENERATE_INFOPLIST_FILE = NO;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SKIP_INSTALL = YES;
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ENABLE_APP_SANDBOX = YES;
+			};
+		};
+		DE694DD540BDC72A65F1BBF4 = {
+			isa = XCConfigurationList;
+			buildConfigurations = ( 0614F6B4FF19065DCE186DED, 5CA1ED98227ED21323271FC5 , );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4F63C6990DDE57ED1E198DF1 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DE694DD540BDC72A65F1BBF4;
+			buildPhases = ( 3C95DAEA829D713A92CD0E56 , );
+			buildRules = (  );
+			dependencies = (  );
+			name = FluidWallpaperWidget;
+			productName = FluidWallpaperWidget;
+			productReference = 4D8E30BB785CDFA2192B2AEC;
+			productType = "com.apple.product-type.app-extension";
+		};
+		B4957A125791CDED2735B16B = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0;
+			proxyType = 1;
+			remoteGlobalIDString = 4F63C6990DDE57ED1E198DF1;
+			remoteInfo = FluidWallpaperWidget;
+		};
+		E36B6B20BD29DECCAD083E1E = {
+			isa = PBXTargetDependency;
+			target = 4F63C6990DDE57ED1E198DF1;
+			targetProxy = B4957A125791CDED2735B16B;
+		};
 		0E8A3AD980EC179856012B7E = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 6481DBA61331EE8168EEDF2E;
-			buildPhases = ( 36D0981B3375D78BE03EA987, 0189424A5A60FED329FA868E , );
+			buildPhases = ( 36D0981B3375D78BE03EA987, 0189424A5A60FED329FA868E, B85E0E49C45EB7ADECF5C1DE , );
 			buildRules = (  );
-			dependencies = (  );
+			dependencies = ( E36B6B20BD29DECCAD083E1E , );
 			name = FluidWallpaper;
 			productName = FluidWallpaper;
 			productReference = 38A007151ABE87CC01A5B6E9;
@@ -342,7 +472,7 @@
 			productRefGroup = 43327175E3C0E96DAA29407D;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = ( 0E8A3AD980EC179856012B7E , );
+			targets = ( 0E8A3AD980EC179856012B7E, 4F63C6990DDE57ED1E198DF1 , );
 		};
 	};
 	rootObject = 98F54143AB4E86B28C3AFEE0;
