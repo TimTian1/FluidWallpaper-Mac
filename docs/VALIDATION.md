@@ -2,6 +2,14 @@
 
 Local testing used an Apple M5 Max MacBook Pro with 128 GB unified memory, macOS 27.2, Swift 6.4.2 in Swift 5 mode, and one built-in Retina screen. The Apple Silicon executable declares macOS 13.0 as its deployment target. Runtime compatibility on macOS 13 through 26 was not measured locally.
 
+## 0.2.0 controls and pointer interaction
+
+On the M5 Max, the revised hit test accepted the real Dock and top menu bar, as well as an exposed Finder desktop position. A test application covering the same desktop position blocked interaction; removing it restored eligibility. No mouse clicks or drags were injected. Widget command tests cover allowed values, rejection of unsupported URLs, repeat delivery and preferences persistence.
+
+The bundled WidgetKit app extension targets macOS 14 and registers with PluginKit when the host opens from Applications. It uses two square system families and sends local commands to the host. macOS loaded the small and large widget placeholders. A Launch Services link delivered to the existing installed process changed the stored palette to Tide; the original Neon setting was restored after testing. The extension and host carry ad-hoc signatures.
+
+Before the update, the live 0.1.1 process was sampled using its Metal driver's accumulated per-process GPU time on AC power. A 4.197 s stretch with continuing submissions advanced that clock by 128.214 ms (3.05% of wall time). The full 10.510 s sample included idle intervals and averaged 1.33%. Three other approximately ten-second live samples showed no submissions and no GPU-time increase. In one such sample the device utilization counter still averaged 10.45%. Two temporarily suspended control phases also showed zero wallpaper GPU time. These intervals do not account for shared WindowServer composition, nor do they provide a fixed fraction of other applications' GPU use.
+
 ## 0.1.1 desktop-only pointer interaction
 
 On macOS 27.2 the native hit test accepted a verified exposed point, rejected that same point after a test app window covered it, and accepted it again when uncovered. The menu bar was rejected. A separate probe identified the real Dock at layer 20. Pointer regression tests exercised stale position after re-entry, a window appearing under a stationary cursor, movement across a narrow window, negative display origins, display changes, cursor warps and frame stalls. The settings, power and 450-frame Metal regression suites were rerun.

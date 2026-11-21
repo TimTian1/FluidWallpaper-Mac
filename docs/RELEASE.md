@@ -1,4 +1,4 @@
-Version 0.1.1 limits pointer stirring to the exposed desktop. Moving the pointer inside an application window leaves the wallpaper undisturbed. No additional privacy permission is required.
+Version 0.2.0 adds small and large square WidgetKit controls on macOS 14 and later. Choose palettes or change playback from either size. The large square also controls frame rate, quality, Bloom, Sunrays and mouse input. The gear opens all settings. Pointer stirring now includes the Dock and top menu bar, while ordinary application windows remain excluded. Install in Applications, open the app, then select Fluid Wallpaper in Edit Widgets.
 
 Native interactive fluid wallpaper for Apple Silicon, targeting macOS 13 and later. This preview includes the Metal solver, desktop windows, Neon/Tide/Ember/custom palettes, pointer interaction, 15/30/60 FPS settings, power policies and native menu-bar controls.
 

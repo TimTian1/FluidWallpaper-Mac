@@ -1,6 +1,6 @@
 # Fluid Wallpaper for Mac
 
-A native menu-bar wallpaper for Apple Silicon. Three moving sources feed dye into a two-dimensional Metal fluid simulation. Move your pointer over exposed desktop space to stir the dye. Working inside an app leaves the wallpaper’s motion undisturbed. The wallpaper draws underneath Finder’s icons on each display, and quitting reveals the system wallpaper immediately.
+A native menu-bar wallpaper for Apple Silicon. Three moving sources feed dye into a two-dimensional Metal fluid simulation. Move your pointer over exposed desktop space, the Dock or the top menu bar to stir the dye. Working inside an app leaves the wallpaper’s motion undisturbed. The wallpaper draws underneath Finder’s icons on each display, and quitting reveals the system wallpaper immediately.
 
 [简体中文](README.zh-CN.md) · [Quality report](docs/VALIDATION.md) · [Releases](https://github.com/TimTian1/FluidWallpaper-Mac/releases)
 
@@ -15,9 +15,15 @@ A native menu-bar wallpaper for Apple Silicon. Three moving sources feed dye int
 3. Open **Settings… → Motion** to choose 15, 30 or 60 FPS, change the simulation grid, speed and dye diffusion, or adjust pointer strength, radius and color. **Colors & Light** offers Neon, Tide, Ember and a four-color Custom palette. Bloom and Sunrays each have their own intensity.
 4. In **Power & Startup**, choose **Energy Saver**, **Balanced** or **High Quality**. These presets change grid size and effects. The selected frame rate is independent. On battery, choose a 15 FPS cap or pause. Open at Login is opt-in and uses macOS Login Items. Install the application in its permanent location first.
 
-v0.1.1 targets macOS 13 or later on Apple Silicon and carries an **ad-hoc signature**. It has no Developer ID signature or Apple notarization. To verify a download, place the ZIP and DMG alongside the release’s checksum file and run `shasum -a 256 -c SHA256SUMS.txt`. If Gatekeeper prompts, check the source and checksum first. For a build you trust, use the app-specific **Open Anyway** option in **System Settings → Privacy & Security** after the first launch attempt, or build from source. [Apple’s guidance](https://support.apple.com/en-us/102445)
+v0.2.0 targets macOS 13 or later on Apple Silicon and carries an **ad-hoc signature**. It has no Developer ID signature or Apple notarization. To verify a download, place the ZIP and DMG alongside the release’s checksum file and run `shasum -a 256 -c SHA256SUMS.txt`. If Gatekeeper prompts, check the source and checksum first. For a build you trust, use the app-specific **Open Anyway** option in **System Settings → Privacy & Security** after the first launch attempt, or build from source. [Apple’s guidance](https://support.apple.com/en-us/102445)
 
 To uninstall, turn off Open at Login, quit from the menu and move the app to Trash. To also reset its preferences, quit first and run `defaults delete io.github.TimTian1.FluidWallpaper`.
+
+## Square desktop controls
+
+With macOS 14 or later, install the app in Applications and open it once. Control-click an empty area of the desktop, choose **Edit Widgets**, search for **Fluid Wallpaper**, and drag a square widget onto the desktop. The small square offers three color palettes, Pause, Resume and a Settings gear. The large square also sets 15/30/60 FPS, rendering quality, Bloom, Sunrays and pointer interaction. The gear opens the host’s full settings, including custom colors.
+
+Controls send explicit commands to the local application through Launch Services. They also work as shortcuts to start the app. The widget needs no network, permission prompt or periodic status polling. It displays available actions rather than live switch positions. The underlying wallpaper remains available on macOS 13.
 
 ## Power and desktop behavior
 
@@ -46,7 +52,7 @@ Open `FluidWallpaper.xcodeproj` in Xcode, select the **FluidWallpaper** scheme a
 
 Packaging writes an application ZIP, a disk image and SHA-256 values to `dist/`. To reproduce an interactive measurement, quit any running copy and run `build/FluidWallpaper.app/Contents/MacOS/FluidWallpaper --diagnostics --sample-seconds 10` while the desktop is visible and AC power is connected. The command uses temporary preferences and quits after the test.
 
-CI builds the Xcode project on a GitHub-hosted Mac, runs tests and uploads logs and packages. On a runner without Metal the pixel test reports a skip. Pushing a version tag matching the bundle version (e.g. `v0.1.1`) also requests publication of the packages as a prerelease. Update the version and release notes before tagging the next build.
+CI builds the Xcode project on a GitHub-hosted Mac, runs tests and uploads logs and packages. On a runner without Metal the pixel test reports a skip. Pushing a version tag matching the bundle version (e.g. `v0.2.0`) also requests publication of the packages as a prerelease. Update the version and release notes before tagging the next build.
 
 ## Implementation
 

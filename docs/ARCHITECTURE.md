@@ -14,3 +14,5 @@ The standard wallpaper setter accepts an image URL. The app uses a live borderle
 
 The app listens for workspace and IOKit changes. The lock notification names and initial lock flag are best-effort signals whose availability can vary. Sleep, session activity and window coverage provide additional inputs. No privileged API enumerates other applications or records their contents. On multiple screens, occlusion is evaluated independently. A paused view keeps its last frame and simulation state resident, avoiding texture churn on resume. Quitting destroys the windows and the OS reclaims their resources.
 
+
+The square WidgetKit extension supplies static command tiles as SwiftUI links. Launch Services sends each allowlisted URL to the host, including events received before its settings store is ready. The host owns preference writes. Widget snapshots require no second preferences store, network access, App Group or recurring timeline refreshes.
