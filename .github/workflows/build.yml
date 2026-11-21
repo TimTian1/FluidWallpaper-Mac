@@ -30,6 +30,8 @@ jobs:
           xcodebuild -project FluidWallpaper.xcodeproj -scheme FluidWallpaper \
             -configuration Release -destination 'generic/platform=macOS' \
             -derivedDataPath build/Xcode build 2>&1 | tee build/xcode.log
+          widget=build/Xcode/Build/Products/Release/FluidWallpaper.app/Contents/PlugIns/FluidWallpaperWidget.appex
+          test -n "$(find "$widget" -name extract.actionsdata -size +0c -print)"
           scripts/test.sh 2>&1 | tee build/tests.log
           scripts/package.sh build/Xcode/Build/Products/Release/FluidWallpaper.app
       - uses: actions/upload-artifact@v4

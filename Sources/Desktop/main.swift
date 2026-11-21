@@ -4,6 +4,7 @@ import WidgetKit
 @MainActor
 final class WallpaperDelegate: NSObject, NSApplicationDelegate {
     private var store: SettingsStore?
+    private var widgetStatePublisher: WidgetStatePublisher?
     private var pendingCommands: [WidgetCommand] = []
     private var manager: DesktopManager?
     private var controls: WallpaperControls?
@@ -27,6 +28,7 @@ final class WallpaperDelegate: NSObject, NSApplicationDelegate {
             store = SettingsStore()
         }
         self.store = store
+        if !testing { widgetStatePublisher = WidgetStatePublisher(store: store) }
         let manager = DesktopManager(store: store)
         self.manager = manager
         controls = WallpaperControls(store: store, status: { [weak manager] in manager?.status ?? "Starting" })
@@ -87,6 +89,8 @@ final class WallpaperDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) { cleanUp() }
 
     func cleanUp() {
+        widgetStatePublisher?.stop()
+        widgetStatePublisher = nil
         manager?.stop()
         manager = nil
         controls = nil
