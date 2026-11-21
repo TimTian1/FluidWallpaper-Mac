@@ -7,7 +7,7 @@ final class WallpaperControls: NSObject, NSMenuDelegate, NSWindowDelegate {
     private let status: () -> String
     private let login = LoginItem()
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    private let menu = NSMenu()
+    let menu = NSMenu()
     private var window: NSWindow?
 
     init(store: SettingsStore, status: @escaping () -> String) {
