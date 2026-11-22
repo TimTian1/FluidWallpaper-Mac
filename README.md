@@ -1,6 +1,6 @@
 # Fluid Wallpaper for Mac
 
-A native menu-bar wallpaper for Apple Silicon. Three moving sources feed dye into a two-dimensional Metal fluid simulation. Move your pointer over exposed desktop space, the Dock or the top menu bar to stir the dye. Working inside an app leaves the wallpaper’s motion undisturbed. The wallpaper draws underneath Finder’s icons on each display, and quitting reveals the system wallpaper immediately.
+A native menu-bar wallpaper for Apple Silicon. Three moving sources feed dye into a two-dimensional Metal fluid simulation. Move your pointer over exposed desktop space, desktop widgets, the Dock or the top menu bar to stir the dye. Working inside an app leaves the wallpaper’s motion undisturbed. The wallpaper draws underneath Finder’s icons on each display, and quitting reveals the system wallpaper immediately.
 
 [简体中文](README.zh-CN.md) · [Quality report](docs/VALIDATION.md) · [Releases](https://github.com/TimTian1/FluidWallpaper-Mac/releases)
 
@@ -15,7 +15,7 @@ A native menu-bar wallpaper for Apple Silicon. Three moving sources feed dye int
 3. Open **Settings… → Motion** to choose 15, 30 or 60 FPS, change the simulation grid, speed and dye diffusion, or adjust pointer strength, radius and color. **Colors & Light** offers Neon, Tide, Ember and a four-color Custom palette. Bloom and Sunrays each have their own intensity.
 4. In **Power & Startup**, choose **Energy Saver**, **Balanced** or **High Quality**. These presets change grid size and effects. The selected frame rate is independent. On battery, choose a 15 FPS cap or pause. Open at Login is opt-in and uses macOS Login Items. Install the application in its permanent location first.
 
-v0.3.0 targets macOS 13 or later on Apple Silicon and carries an **ad-hoc signature**. It has no Developer ID signature or Apple notarization. To verify a download, place the ZIP and DMG alongside the release’s checksum file and run `shasum -a 256 -c SHA256SUMS.txt`. If Gatekeeper prompts, check the source and checksum first. For a build you trust, use the app-specific **Open Anyway** option in **System Settings → Privacy & Security** after the first launch attempt, or build from source. [Apple’s guidance](https://support.apple.com/en-us/102445)
+v0.3.1 targets macOS 13 or later on Apple Silicon and carries an **ad-hoc signature**. It has no Developer ID signature or Apple notarization. To verify a download, place the ZIP and DMG alongside the release’s checksum file and run `shasum -a 256 -c SHA256SUMS.txt`. If Gatekeeper prompts, check the source and checksum first. For a build you trust, use the app-specific **Open Anyway** option in **System Settings → Privacy & Security** after the first launch attempt, or build from source. [Apple’s guidance](https://support.apple.com/en-us/102445)
 
 To uninstall, turn off Open at Login, quit from the menu and move the app to Trash. To reset the app as well, quit first. Remove its preferences with `defaults delete io.github.TimTian1.FluidWallpaper` and the last widget snapshot with `defaults delete io.github.TimTian1.FluidWallpaper.WidgetState`.
 
@@ -27,7 +27,7 @@ On macOS 14 or later, open the app from Applications. Control-click a clear area
 | --- | --- |
 | Neon / Tide / Ember / Custom | Select blue-purple-pink, ocean blue-green, warm red-orange, or your four saved colors. Edit Custom under **Colors & Light**. |
 | Playback | **Off** pauses the animation. **On** allows playback whenever the desktop and power policies allow it. |
-| Mouse | Enable or disable stirring on exposed desktop space, the Dock and the top menu bar. |
+| Mouse | Enable or disable stirring on exposed desktop space, desktop widgets, the Dock and the top menu bar. |
 | Bloom / Sunrays | Bloom adds a glow around bright dye. Sunrays adds streaks of light. Adjust their strength in **Colors & Light**. |
 | FPS | Set the requested frame rate to 15, 30 or 60. A battery cap can lower the actual rate. |
 | Quality | Eco selects a 96-cell grid and switches off both effects. Balanced selects 128 and High selects 192, with both effects on. The frame rate is a separate setting. |
@@ -62,7 +62,7 @@ Open `FluidWallpaper.xcodeproj` in Xcode, select the **FluidWallpaper** scheme a
 
 Packaging writes an application ZIP, a disk image and SHA-256 values to `dist/`. To reproduce an interactive measurement, quit any running copy and run `build/FluidWallpaper.app/Contents/MacOS/FluidWallpaper --diagnostics --sample-seconds 10` while the desktop is visible and AC power is connected. The command uses temporary preferences and quits after the test.
 
-CI builds the Xcode project on a GitHub-hosted Mac, runs tests and uploads logs and packages. On a runner without Metal the pixel test reports a skip. Pushing a version tag matching the bundle version (e.g. `v0.3.0`) also requests publication of the packages as a prerelease. Update the version and release notes before tagging the next build.
+CI builds the Xcode project on a GitHub-hosted Mac, runs tests and uploads logs and packages. On a runner without Metal the pixel test reports a skip. Pushing a version tag matching the bundle version (e.g. `v0.3.1`) also requests publication of the packages as a prerelease. Update the version and release notes before tagging the next build.
 
 ## Implementation
 

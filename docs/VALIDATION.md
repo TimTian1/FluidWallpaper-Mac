@@ -2,6 +2,10 @@
 
 Local testing used an Apple M5 Max MacBook Pro with 128 GB unified memory, macOS 27.2, Swift 6.4.2 in Swift 5 mode, and one built-in Retina screen. The Apple Silicon executable declares macOS 13.0 as its deployment target. Runtime compatibility on macOS 13 through 26 was not measured locally.
 
+## 0.3.1 desktop widget input
+
+On macOS 27.2, the installed large Fluid Wallpaper widget and other desktop widgets used windows owned by `com.apple.notificationcenterui` at two levels above Finder's desktop icons. The foreground notification panel used a separate layer. Automated regression checks exercise both owners and layers, including an ordinary application at the widget layer. The hit test still queries the frontmost input receiver and leaves event delivery to macOS.
+
 ## 0.3.0 native-resolution comparison
 
 On the M5 Max, `python3 scripts/compare-renderer.py --baseline v0.2.0` builds both renderers locally and renders the same deterministic input to a 3024 × 1964 BGRA target. The 84 full-frame SHA-256 hashes matched byte for byte across three quality presets, all four Bloom/Sunrays combinations and seven points in the timeline. The sequence includes absent, stationary, moving and disabled mouse input, a colored background, and a palette change.

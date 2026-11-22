@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+Moving the pointer across a desktop widget now stirs the wallpaper while widget clicks continue to go to macOS.
+
 ## 0.3.0
 
 Square widgets show and update the actual playback, mouse and lighting switches, four palettes, frame rate and quality. Switches animate their thumb and track, and selections have visible checkmarks. Both square sizes reflect changes in the app and retain their existing identity.

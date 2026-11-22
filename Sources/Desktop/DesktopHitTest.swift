@@ -47,7 +47,11 @@ final class DesktopHitTest {
         if layer == Int(CGWindowLevelForKey(.mainMenuWindow)) ||
            layer == Int(CGWindowLevelForKey(.statusWindow)) { return .menuBar }
         if layer == Int(CGWindowLevelForKey(.dockWindow)) && bundle == "com.apple.dock" { return .dock }
-        if layer == Int(CGWindowLevelForKey(.desktopIconWindow)) {
+        let iconLevel = Int(CGWindowLevelForKey(.desktopIconWindow))
+        // WidgetKit's desktop tiles on macOS 27 are NotificationCenter windows
+        // two levels above the Finder icons. Its panel uses a foreground layer.
+        if layer == iconLevel + 2 && bundle == "com.apple.notificationcenterui" { return .desktop }
+        if layer == iconLevel {
             return bundle == "com.apple.finder" ? .desktop : .other
         }
         guard layer <= Int(CGWindowLevelForKey(.desktopWindow)) else { return .other }

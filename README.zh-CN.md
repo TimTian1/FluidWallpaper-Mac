@@ -1,6 +1,6 @@
 # Fluid Wallpaper for Mac
 
-适用于 Apple Silicon 的原生动态壁纸。流体在本机 GPU 上实时计算，静置时由三个缓慢移动的染料源维持流动，鼠标在露出的桌面、Dock 或屏幕顶部菜单栏上移动时，可以搅动颜色。在应用窗口里移动时，壁纸按自己的节奏流动。桌面窗口位于 Finder 图标下方。退出后即可看到原来的系统壁纸。
+适用于 Apple Silicon 的原生动态壁纸。流体在本机 GPU 上实时计算，静置时由三个缓慢移动的染料源维持流动，鼠标在露出的桌面、桌面小组件、Dock 或屏幕顶部菜单栏上移动时，可以搅动颜色。在应用窗口里移动时，壁纸按自己的节奏流动。桌面窗口位于 Finder 图标下方。退出后即可看到原来的系统壁纸。
 
 [English](README.md) · [测试报告](docs/VALIDATION.md) · [版本下载](https://github.com/TimTian1/FluidWallpaper-Mac/releases)
 
@@ -11,7 +11,7 @@
 3. **Motion** 调整帧率、流速、模拟网格、染料扩散、变色速度和鼠标扰动。**Colors & Light** 提供三套预设、四种自定义染料颜色、背景色，以及独立的 Bloom 和 Sunrays 强度。
 4. **Power & Startup** 可选择画质、电池策略、全屏暂停和登录启动。平衡档默认模拟短边为 128 格，帧率为 30 FPS。电池默认降至 15 FPS，也可设置为暂停。手动暂停和鼠标开关可直接从菜单栏操作。
 
-v0.3.0 面向 macOS 13 及以上的 Apple Silicon Mac。本版采用 ad-hoc 签名，尚无 Developer ID 签名和 Apple 公证。将两个安装包和同版本的 SHA256SUMS.txt 放在同一目录后，可运行 `shasum -a 256 -c SHA256SUMS.txt` 核验。如果系统阻止打开，先确认来源和校验结果，或直接从源码构建。确实信任该版本时，可在首次打开之后，到 **System Settings → Privacy & Security** 为这个应用选择 **Open Anyway**。[Apple 说明](https://support.apple.com/en-us/102445)
+v0.3.1 面向 macOS 13 及以上的 Apple Silicon Mac。本版采用 ad-hoc 签名，尚无 Developer ID 签名和 Apple 公证。将两个安装包和同版本的 SHA256SUMS.txt 放在同一目录后，可运行 `shasum -a 256 -c SHA256SUMS.txt` 核验。如果系统阻止打开，先确认来源和校验结果，或直接从源码构建。确实信任该版本时，可在首次打开之后，到 **System Settings → Privacy & Security** 为这个应用选择 **Open Anyway**。[Apple 说明](https://support.apple.com/en-us/102445)
 
 卸载前关闭 **Open at Login**，从菜单退出应用，再将其移到废纸篓。如需清除设置，退出后执行 `defaults delete io.github.TimTian1.FluidWallpaper`。执行 `defaults delete io.github.TimTian1.FluidWallpaper.WidgetState` 可同时清除小组件上次显示的设置。
 
@@ -23,7 +23,7 @@ v0.3.0 面向 macOS 13 及以上的 Apple Silicon Mac。本版采用 ad-hoc 签�
 | --- | --- |
 | Neon / Tide / Ember / Custom | 依次是蓝紫粉霓虹、海蓝青绿、暖红橙和自定义四种染料。要编辑自己的四个颜色，点右上角进入 **Colors & Light**。 |
 | Playback | Off 手动暂停，On 允许播放。桌面完全被遮住或触发电池暂停时，系统仍可暂停壁纸。 |
-| Mouse | 控制鼠标能否搅动流体。打开后，在露出的桌面、Dock 和顶部菜单栏上移动有效，在普通应用窗口上移动不触发。 |
+| Mouse | 控制鼠标能否搅动流体。打开后，在露出的桌面、桌面小组件、Dock 和顶部菜单栏上移动有效，在普通应用窗口上移动不触发。 |
 | Bloom / Sunrays | Bloom 让明亮染料边缘发光。Sunrays 添加放射状光束。两个效果的强度可以分别调节。 |
 | FPS | 15、30、60 是每秒目标帧数。设置了电池限帧时，实际帧率可能更低。 |
 | Quality | Eco 使用 96 格模拟网格并关闭两种光效。Balanced 使用 128 格，High 使用 192 格，两者均打开两种光效。选完档位后可以单独调整光效，帧率独立设置。 |
