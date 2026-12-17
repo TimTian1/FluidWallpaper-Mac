@@ -1,5 +1,7 @@
 # Fluid Wallpaper for Mac
 
+**Author [TimTian](https://github.com/TimTian1/)** · © 2026 TimTian · [MIT License](LICENSE)
+
 A native menu-bar wallpaper for Apple Silicon. Three moving sources feed dye into a two-dimensional Metal fluid simulation. Move your pointer over exposed desktop space, desktop widgets, the Dock or the top menu bar to stir the dye. Working inside an app leaves the wallpaper’s motion undisturbed. The wallpaper draws underneath Finder’s icons on each display, and quitting reveals the system wallpaper immediately.
 
 [简体中文](README.zh-CN.md) · [Quality report](docs/VALIDATION.md) · [Releases](https://github.com/TimTian1/FluidWallpaper-Mac/releases)
@@ -10,7 +12,7 @@ A native menu-bar wallpaper for Apple Silicon. Three moving sources feed dye int
 
 ## Install and use
 
-1. Sign in to GitHub with access to this private repository. Download the **arm64 DMG** from Releases, open it and drag **FluidWallpaper** to **Applications**. Alternatively, expand the application ZIP and move the app to Applications.
+1. Download the **arm64 DMG** from Releases, open it and drag **FluidWallpaper** to **Applications**. Alternatively, expand the application ZIP and move the app to Applications.
 2. Open the app. Its wave icon appears in the menu bar. Show part of the desktop to see the animation. Open the app again from Finder to bring up Settings if the menu bar is crowded.
 3. Open **Settings… → Motion** to choose 15, 30 or 60 FPS, change the simulation grid, speed and dye diffusion, or adjust pointer strength, radius and color. **Colors & Light** offers Neon, Tide, Ember and a four-color Custom palette. Bloom and Sunrays each have their own intensity.
 4. In **Power & Startup**, choose **Energy Saver**, **Balanced** or **High Quality**. These presets change grid size and effects. The selected frame rate is independent. On battery, choose a 15 FPS cap or pause. Open at Login is opt-in and uses macOS Login Items. Install the application in its permanent location first.
@@ -73,5 +75,5 @@ CI builds the Xcode project on a GitHub-hosted Mac, runs tests and uploads logs 
 | `Sources/Controls` | SwiftUI settings, menu bar, login registration and validated persisted preferences |
 | `Tests`, `scripts` | Repeatable tests and distribution tools |
 
-See the [architecture comparison](docs/ARCHITECTURE.md) and [changelog](CHANGELOG.md). The fluid solver adapts Pavel Dobryakov’s MIT-licensed [WebGL Fluid Simulation](https://github.com/PavelDoGreat/WebGL-Fluid-Simulation). Both [the project license](LICENSE) and [the upstream notice](Resources/Upstream-LICENSE.txt) ship inside the application.
+See the [architecture comparison](docs/ARCHITECTURE.md) and [changelog](CHANGELOG.md). See the [third-party credits](Resources/NOTICE.md) for the fluid solver. Both [the project license](LICENSE) and [the upstream notice](Resources/Upstream-LICENSE.txt) ship inside the application.
 

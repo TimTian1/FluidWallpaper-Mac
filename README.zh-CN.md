@@ -1,12 +1,14 @@
 # Fluid Wallpaper for Mac
 
+**作者 [TimTian](https://github.com/TimTian1)** · © 2026 TimTian · [MIT 许可](LICENSE)
+
 适用于 Apple Silicon 的原生动态壁纸。流体在本机 GPU 上实时计算，静置时由三个缓慢移动的染料源维持流动，鼠标在露出的桌面、桌面小组件、Dock 或屏幕顶部菜单栏上移动时，可以搅动颜色。在应用窗口里移动时，壁纸按自己的节奏流动。桌面窗口位于 Finder 图标下方。退出后即可看到原来的系统壁纸。
 
 [English](README.md) · [测试报告](docs/VALIDATION.md) · [版本下载](https://github.com/TimTian1/FluidWallpaper-Mac/releases)
 
 ## 安装与使用
 
-1. 使用有权访问私有仓库的 GitHub 账户打开 Releases。下载 arm64 DMG，打开后把 FluidWallpaper 拖入 Applications。也可以下载应用 ZIP，解压后把应用移入 Applications。
+1. 打开 [Releases](https://github.com/TimTian1/FluidWallpaper-Mac/releases)。下载 arm64 DMG，打开后把 FluidWallpaper 拖入 Applications。也可以下载应用 ZIP，解压后把应用移入 Applications。
 2. 双击 FluidWallpaper，露出一部分桌面。通过菜单栏波浪图标打开 **Settings…**。菜单栏空间不足时，在 Finder 中再次打开应用也能进入设置。
 3. **Motion** 调整帧率、流速、模拟网格、染料扩散、变色速度和鼠标扰动。**Colors & Light** 提供三套预设、四种自定义染料颜色、背景色，以及独立的 Bloom 和 Sunrays 强度。
 4. **Power & Startup** 可选择画质、电池策略、全屏暂停和登录启动。平衡档默认模拟短边为 128 格，帧率为 30 FPS。电池默认降至 15 FPS，也可设置为暂停。手动暂停和鼠标开关可直接从菜单栏操作。
